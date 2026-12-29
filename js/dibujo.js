@@ -1,10 +1,14 @@
 // ---- Dibujo 64x32. Cada escena tiene 4 cuadros que hacen bucle ----
 const C={b:0xf08a34,d:0x8a3c0c,s:0xb85a18,k:0,w:0xfff2dc,r:0xff2440,t:0x10d8c8,y:0xffc81e,g:0x2cc84a,G:0x0a5a20,u:0x3c78ff,p:0xff5a96,m:0x4a2a80};
 const SCENES={feliz:'Feliz',comer:'Comiendo',pasear:'De paseo',cerveza:'Cervecita',spot:'En el spot',mimos:'Mimado',dormir:'Dormido',hambre:'Con hambre',triste:'Triste'};
-// La mascota sale de los PNG de la carpeta "mascota". Mientras no exista normal.png, sale el chigüiro.
+// La mascota sale de la imagen que ponga la administradora. Mientras no haya, sale el leopardo.
 const POSES=['normal','cerrados','triste','boca'];
 // Pasa los pixeles RGBA de una imagen de 32x32 a colores (-1 = transparente)
 const aPose=d=>Array.from({length:1024},(_,i)=>d[i*4+3]<128?-1:(d[i*4]<<16)|(d[i*4+1]<<8)|d[i*4+2]);
+// Cada cara se guarda como texto: 6 letras por pixel, o ------ si es transparente
+const aTextoCara=p=>p.map(c=>c<0?'------':c.toString(16).padStart(6,'0')).join('');
+const deTextoCara=t=>/^(?:[0-9a-f]{6}|-{6}){1024}$/.test(t||'')?t.match(/.{6}/g).map(c=>c[0]==='-'?-1:parseInt(c,16)):null;
+const carasDe=o=>{const n=deTextoCara(o?.normal);if(!n)return null;const p={normal:n};for(const k of POSES.slice(1))p[k]=deTextoCara(o[k]);return p};
 let CUS=null;
 function frame(sc,f,cus=CUS){
   const g=new Uint32Array(2048);
@@ -26,23 +30,23 @@ function frame(sc,f,cus=CUS){
   if(cus&&ox<0)ox=-14;
   const X=ox+0,Y=oy;
   if(cus){const q=(mouth==='sad'&&cus.triste)||(mouth==='open'&&cus.boca)||(eyes!=='open'&&cus.cerrados)||cus.normal;for(let i=0;i<1024;i++){if(q[i]>=0)R(X+16+i%32,Y+(i>>5),1,1,q[i])}}else{
-  // cuerpo con ruana
-  R(X+19,Y+20,26,3,C.w);R(X+16,Y+23,32,10,C.w);
-  R(X+16,Y+24,32,2,C.r);R(X+15,Y+28,34,2,C.t);R(X+15,Y+30,34,3,C.w);
-  for(let i=0;i<8;i++)R(X+17+i*4,Y+27,2,1,C.y);
-  // cabeza
-  R(X+20,Y+2,5,5,C.d);R(X+39,Y+2,5,5,C.d);R(X+22,Y+4,2,2,C.p);R(X+40,Y+4,2,2,C.p);
-  R(X+22,Y+4,20,18,C.b);R(X+21,Y+6,22,14,C.b);R(X+28,Y+3,8,1,C.b);
-  R(X+25,Y+12,14,8,C.s);R(X+26,Y+11,12,10,C.s);
-  R(X+28,Y+12,2,2,0);R(X+34,Y+12,2,2,0);
-  for(const x of[23,38]){const E=(a,b,w,h)=>R(X+x+a,Y+8+b,w,h,0);
-    if(eyes==='open'){E(0,0,3,3);R(X+x+1,Y+8,1,1,C.w)}else if(eyes==='shut')E(0,1,3,1);else{E(0,1,1,1);E(1,0,1,1);E(2,1,1,1)}}
-  if(cheek){R(X+22,Y+13,2,2,C.p);R(X+40,Y+13,2,2,C.p)}
-  if(mouth==='n'){R(X+29,Y+16,6,1,0);R(X+31,Y+17,2,2,C.w)}
-  if(mouth==='open'){R(X+29,Y+15,6,5,0);R(X+31,Y+15,2,2,C.w)}
-  if(mouth==='sad'){R(X+30,Y+16,4,1,0);R(X+29,Y+17,1,1,0);R(X+34,Y+17,1,1,0)}
+  // Leopardo rosado con manchas de corazón
+  const B=0xffb0cc,O=0xc02a72,H=0xff2f7e,W=0xfff0e4,h5=['.x.x.','xxxxx','.xxx.','..x..'],h3=['x.x','xxx','.x.'];
+  R(X+19,Y+21,26,2,B);R(X+17,Y+23,30,10,B);R(X+28,Y+23,8,10,W);R(X+27,Y+28,1,5,O);R(X+36,Y+28,1,5,O);
+  M(X+20,Y+24,h5,{x:H});M(X+39,Y+24,h5,{x:H});M(X+18,Y+29,h3,{x:H});M(X+43,Y+29,h3,{x:H});
+  for(const a of[20,38]){R(X+a+1,Y+1,4,1,O);R(X+a,Y+2,6,5,O);R(X+a+1,Y+2,4,4,B);R(X+a+2,Y+3,2,3,H)}
+  R(X+23,Y+4,18,18,B);R(X+21,Y+6,22,14,B);R(X+20,Y+9,24,8,B);
+  M(X+30,Y+5,h5,{x:H});M(X+24,Y+5,h3,{x:H});M(X+37,Y+5,h3,{x:H});M(X+20,Y+14,h3,{x:H});M(X+41,Y+14,h3,{x:H});
+  R(X+27,Y+15,10,5,W);R(X+28,Y+20,8,1,W);R(X+30,Y+14,4,1,O);R(X+31,Y+15,2,1,O);
+  R(X+28,Y+17,1,1,O);R(X+35,Y+17,1,1,O);
+  for(const x of[24,36]){const E=(a,b,w,h,c=0x3a0a24)=>R(X+x+a,Y+10+b,w,h,c);
+    if(eyes==='open'){E(0,0,4,3);E(0,0,4,1,O);E(1,1,1,1,W);E(2,1,1,2,C.t)}else if(eyes==='shut'){E(0,2,4,1,O)}else{E(0,1,1,1,O);E(1,0,2,1,O);E(3,1,1,1,O)}}
+  if(cheek){R(X+24,Y+14,2,1,C.r);R(X+38,Y+14,2,1,C.r)}
+  if(mouth==='n'){R(X+30,Y+17,1,1,O);R(X+33,Y+17,1,1,O);R(X+31,Y+16,2,1,O);R(X+29,Y+18,1,1,O);R(X+34,Y+18,1,1,O)}
+  if(mouth==='open'){R(X+30,Y+17,4,4,0x5a0a30);R(X+31,Y+19,2,2,C.r)}
+  if(mouth==='sad'){R(X+31,Y+16,2,2,O);R(X+30,Y+18,1,1,O);R(X+33,Y+18,1,1,O);R(X+29,Y+19,1,1,O);R(X+34,Y+19,1,1,O)}
   }
-  if(sc==='triste'&&!cus){const t=11+f*2;R(X+23,Y+t,2,2,C.u);R(X+39,Y+t,2,2,C.u)}
+  if(sc==='triste'&&!cus){const t=13+f*2;R(X+25,Y+t,1,2,C.u);R(X+38,Y+t,1,2,C.u)}
   if(sc==='comer'){M(46,13,['....gg....','..gygg....','.yyyyyyy..','yyyyyyyyy.','yyyyyyyyyy','ryyyyyyyyy','rryyyyyyy.','.rryyyyy..','...ryy....'],{g:C.g,y:C.y,r:0xff7010});if(f>0)R(44,12,2+f*2,12,0);if(f%2)[[43,15],[42,20],[44,23]].forEach(([x,y])=>R(x,y,1,1,C.y))}
   if(sc==='cerveza'){const y=[14,13,12,13][f];R(45,y,11,14,C.y);R(56,y+3,4,2,C.w);R(58,y+3,2,7,C.w);R(56,y+9,4,2,C.w);R(44,y-2,13,4,C.w);R(46,y-3,8,1,C.w);R(47,y+5,1,7,0xff9010);R(51,y+5,1,7,0xff9010);R(46+f*2,y-6-f,1,1,C.w);R(53-f,y-8+f,1,1,C.w)}
   if(sc==='spot'){const y=[5,4,3,4][f];M(47,y,['..rrrrr..','.rrrrrrr.','rrrwwwrrr','rrrwwwrrr','rrrwwwrrr','.rrrrrrr.','..rrrrr..','...rrr...','...rrr...','....r....'],{r:C.r,w:C.w})}

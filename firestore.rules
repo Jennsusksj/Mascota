@@ -1,10 +1,66 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Solo entra quien tenga el código del grupo. No hay forma de listar los grupos.
-    match /grupos/{codigo}/{coleccion}/{doc} {
-      allow read, write: if codigo.size() >= 24
-        && coleccion in ['config', 'done', 'fotos'];
+    function entro() { return request.auth != null; }
+    function ruta() { return /databases/$(database)/documents/miembros/$(request.auth.uid); }
+    function esMiembro() { return entro() && exists(ruta()) && get(ruta()).data.estado == 'si'; }
+    function esAdmin() {
+      return entro() && exists(/databases/$(database)/documents/privado/admin)
+        && get(/databases/$(database)/documents/privado/admin).data.uid == request.auth.uid;
+    }
+
+    // La primera persona que crea la mascota queda como administradora. Después nadie lo cambia.
+    match /privado/admin {
+      allow get: if entro();
+      allow create: if entro() && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+    }
+    match /privado/widget {
+      allow get: if esMiembro() || esAdmin();
+      allow write: if esAdmin();
+    }
+
+    // Cualquiera con cuenta puede pedir entrar. Solo la administradora acepta o saca.
+    match /miembros/{uid} {
+      allow get: if (entro() && request.auth.uid == uid) || esMiembro();
+      allow list: if esMiembro();
+      allow create: if entro() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nombre', 'correo', 'estado'])
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.correo == request.auth.token.email
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 14;
+      allow write: if esAdmin();
+    }
+
+    match /config/main {
+      allow get: if esMiembro();
+      allow create: if esAdmin();
+      allow update: if esMiembro() || esAdmin();
+    }
+    match /config/mascota {
+      allow get: if esMiembro();
+      allow write: if esAdmin();
+    }
+
+    // Cada quien entrega a su nombre y solo borra lo suyo
+    match /done/{id} {
+      allow read: if esMiembro();
+      allow create: if esMiembro() && request.resource.data.who == get(ruta()).data.puesto;
+      allow delete: if esAdmin() || (esMiembro() && resource.data.who == get(ruta()).data.puesto);
+    }
+    match /fotos/{id} {
+      allow read: if esMiembro();
+      allow create: if esMiembro() && request.resource.data.de == request.auth.uid
+        && request.resource.data.img is string;
+      allow delete: if esAdmin() || (esMiembro() && resource.data.de == request.auth.uid);
+    }
+
+    // El widget no puede iniciar sesión: lee este resumen con una clave larga y secreta
+    match /widget/{clave} {
+      allow get: if true;
+      allow create, update: if esMiembro()
+        && get(/databases/$(database)/documents/privado/widget).data.clave == clave;
+      allow delete: if esAdmin();
     }
   }
 }

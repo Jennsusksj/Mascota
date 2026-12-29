@@ -1,81 +1,56 @@
-# Mascota de 4
+# Mascota
 
-Una mascota en pixel art que cuatro personas cuidan por turnos: tareas diarias, misiones de grupo, fotos de evidencia y widget para el celular.
+Una mascota en pixel art que un grupo cuida por turnos: tareas diarias, misiones de grupo, fotos de evidencia y widget para el celular. Solo entra quien autorice la administradora.
 
 Autora: [@Jennsusksj](https://github.com/Jennsusksj)
 
+Página: https://jennsusksj.github.io/Mascota/
+
 ## Cómo montarla
 
-### 1. Crear el repositorio
-
-Crea un repositorio **público** llamado `Mascota` y sube todos estos archivos, incluida la carpeta `.github`.
-
-### Poner tu imagen
-
-Guarda tus PNG en la carpeta `mascota`, cuadrados, de 32x32 y con fondo transparente, con estos nombres exactos:
-
-| Archivo | Cuándo sale |
-|---|---|
-| `normal.png` | Casi siempre. Es el único obligatorio |
-| `cerrados.png` | Parpadea, duerme o está consentida |
-| `triste.png` | Tiene hambre o está descuidada |
-| `boca.png` | Está comiendo |
-
-Si falta alguno de los otros tres, usa `normal.png`. Mientras no esté `normal.png`, sale un chigüiro de ejemplo.
-
-### 2. Crear la base de datos
+### 1. Firebase
 
 1. En [console.firebase.google.com](https://console.firebase.google.com) crea un proyecto con el plan gratuito (Spark).
-2. Crea una base de datos **Firestore** en modo de producción. Usa la base `(default)`.
-3. En la pestaña **Reglas**, reemplaza todo por el contenido de `firestore.rules` y publica.
-4. En la configuración del proyecto, agrega una app **web** y copia los datos de `firebaseConfig`.
-5. Pega `apiKey`, `authDomain`, `projectId` y `appId` en `js/config.js`.
+2. En **Authentication**, toca **Comenzar** y activa **Correo electrónico/contraseña**.
+3. En **Firestore Database**, crea la base `(default)` en modo de **producción**.
+4. En la pestaña **Reglas** de Firestore, reemplaza todo por el contenido de `firestore.rules` y publica.
+5. En la configuración del proyecto, agrega una app **web** y copia `apiKey`, `authDomain`, `projectId` y `appId` en `js/config.js`.
 
-GitHub puede avisarte que hay una clave de Google en el código. En una app web de Firebase esa clave es pública; lo que protege los datos son las reglas y el código del grupo.
+GitHub puede avisar que hay una clave de Google en el código. En una app web de Firebase es pública; lo que protege los datos son las reglas.
 
-### 3. Prender la página
+### 2. GitHub Pages
 
-En el repositorio: **Settings > Pages > Deploy from a branch > main > / (root)**. Queda en `https://jennsusksj.github.io/Mascota/`.
+**Settings > Pages > Deploy from a branch > main > / (root)**.
 
-### 4. Crear el grupo e invitar
+### 3. Crear la mascota
 
-1. Abre la página y toca **Crear grupo nuevo**.
-2. En **Invitar**, copia el enlace del grupo y mándaselo a los otros tres.
+Entra **tú primero**: la primera persona que crea la mascota queda como administradora, y eso ya no se cambia desde la página.
 
-### 5. Prender el widget
+1. Escribe tu correo y una clave nueva, y toca **Crear cuenta**.
+2. Pon tu nombre y toca **Crear la mascota**.
+3. Manda la dirección de la página a los demás. Cuando creen su cuenta, aparecen en **Quién entra** para que los aceptes.
 
-1. En **Invitar**, toca **Copiar código para el widget**.
-2. En el repositorio: **Settings > Secrets and variables > Actions > New repository secret**. Nombre: `GRUPO`. Valor: el código.
-3. En **Actions > Widget**, toca **Run workflow**. Cuando termine, la imagen queda en
-   `https://raw.githubusercontent.com/Jennsusksj/Mascota/widget/widget.png`
+## Qué puede hacer cada quien
 
-Después se actualiza sola más o menos cada 15 minutos.
+| | Administradora | Miembros |
+|---|---|---|
+| Entregar tareas y ver el álbum | Sí | Sí |
+| Cambiar turnos, spots y misiones | Sí | Sí |
+| Aceptar o sacar personas | Sí | No |
+| Cambiar la imagen de la mascota | Sí | No |
+| Cambiar la clave del widget | Sí | No |
 
-## Sin instalar nada: la página como ícono
+## Widget
 
-- **iPhone:** abre el enlace del grupo en Safari > Compartir > **Agregar a inicio**.
-- **Android:** ábrelo en Chrome > menú de tres puntos > **Agregar a la pantalla principal**.
+En la página, sección **Widget**:
 
-Queda como una app con su ícono, pero no muestra la mascota hasta que la abres.
+- **iPhone:** instala **Scriptable**, toca **Copiar para iPhone** y pégalo en un script nuevo llamado `Mascota`. Luego agrega un widget grande de Scriptable a la pantalla de inicio, tócalo y elige `Mascota`.
+- **Android:** instala **AnyWidget** (u otra app que muestre una página web como widget), toca **Copiar para Android** y pégalo como dirección.
 
-## Widget en iPhone
-
-1. Instala **Scriptable** desde la App Store.
-2. Toca **+**, pega el contenido de `widget/iphone-scriptable.js` y ponle de nombre `Mascota`.
-3. En la pantalla de inicio, mantén el dedo oprimido, agrega un widget de Scriptable **grande**, tócalo y en **Script** elige `Mascota`.
-
-## Widget en Android
-
-1. Instala **Better URL Image Widget** (u otra app que muestre una imagen desde una URL).
-2. Agrega su widget a la pantalla de inicio.
-3. Pega la dirección de `widget.png` del paso 5 y elige cada cuánto se actualiza.
+Muestra la mascota, a quién le toca, qué falta, cuántas horas quedan y la última tarea con su foto. Al tocarlo en iPhone se abre la página. Para entregar una tarea hay que entrar a la página.
 
 ## Privacidad
 
-- Quien tenga el enlace del grupo puede ver las fotos y cambiar todo. No lo publiques.
-- Las fotos y las notas no se suben al repositorio.
-- `widget.png` sí es **público**: muestra el nombre de la mascota, sus barras y el nombre de quien tiene el turno. Usen apodos si prefieren.
-
-## Si el widget se queda quieto
-
-GitHub pausa las tareas programadas de un repositorio público después de 60 días sin actividad. Se reactivan en la pestaña **Actions**.
+- Nadie ve la mascota, las fotos ni las notas sin que la administradora lo acepte.
+- El widget no puede iniciar sesión, así que usa una clave larga. Quien la tenga puede ver los nombres, las tareas y la miniatura de la última foto. Si se filtra, o si sacas a alguien, toca **Cambiar la clave** y todos vuelven a copiar su widget.
+- La administradora puede ver todo lo guardado desde la consola de Firebase.
