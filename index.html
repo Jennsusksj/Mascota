@@ -110,13 +110,13 @@ const turn=d=>turnoDe(cfg,d);
 const dayTasks=d=>tareasDia(cfg,d),weekTasks=d=>tareasSemana(cfg,d);
 const find=k=>logs.find(l=>l.id===k);
 const levels=()=>nivelesDe(cfg,logs);
-const scene=()=>force&&Date.now()<forceTil?force:escenaDe(cfg,logs);
+const scene=()=>force&&Date.now()<forceTil?force:CUS?escenaDe(cfg,logs):movimiento(escenaDe(cfg,logs));
 function status(){const s=scene(),l=levels();const w=force&&Date.now()<forceTil?TALK[s]:fraseDe(s,l);
  $('pet').textContent=cfg.pet;$('say').textContent=cfg.pet+' '+w;$('aviso').textContent=avisoDe(cfg,logs);
  $('bars').innerHTML=Object.keys(STATS).map(k=>`<div class="bar${l[k]<25?' low':''}"><span><span>${STATS[k][0]}</span><span>${l[k]}%</span></span><i><b style="width:${l[k]}%"></b></i></div>`).join('');
  const full=d=>dayTasks(d).every(t=>find(key(t,d)));let n=0,d=full(today)?today:add(today,-1);while(n<21&&full(d)){n++;d=add(d,-1)}
  $('streak').textContent=n?`Racha: ${n} ${n===1?'día':'días'}`:'';
- $('scenes').innerHTML=Object.keys(SCENES).map(k=>`<button class="q${k===s?' on':''}" data-s="${k}">${SCENES[k]}</button>`).join('')}
+ $('scenes').innerHTML=Object.keys(SCENES).filter(k=>!CUS||cuadros(k)===4).map(k=>`<button class="q${k===s?' on':''}" data-s="${k}">${SCENES[k]}</button>`).join('')}
 function card(t){const k=key(t,today),l=find(k),o=open===k;return`<div class="task"><div class="h"><div><h3>${esc(t.t)}</h3><p class="sm">${esc(t.d)}</p></div>${l?`<span class="done">Hecho por ${esc(nm(l.who))}</span>`:o?'':`<button data-open="${k}" aria-label="Cumplir: ${esc(t.t)}">Cumplir</button>`}</div>${o&&!l?form(t):''}</div>`}
 function form(t){const f=t.ev==='foto',noUp=f&&mode==='live'&&!assets;return`<div class="form">${f?`<label class="pick"><span>${file?'Foto lista: toca para cambiarla':'Subir evidencia'}</span><input type="file" id="ph" accept="image/*"></label>`:''}<textarea id="note" rows="2" maxlength="280" aria-label="Nota" placeholder="${f?'Comentario, si quieres':'Escríbelo aquí'}">${esc(note)}</textarea>${noUp?'<p class="err">Todavía no hay conexión para subir fotos.</p>':''}${err?`<p class="err" role="alert">${esc(err)}</p>`:''}<div class="row"><button id="send" ${busy||noUp||me===null||mode==='wait'?'disabled':''}>${busy?'Guardando…':'Entregar'}</button><button class="q" id="cancel">Cancelar</button></div></div>`}
 function tasks(){const n=nm(turn(today));$('turn').textContent=turn(today)===me?'Hoy te toca a ti':'Hoy lo cuida '+n;$('daily').innerHTML=dayTasks(today).map(card).join('');$('weekly').innerHTML=weekTasks(today).map(card).join('')}
@@ -195,7 +195,7 @@ async function miniatura(id){const t=id&&await Nube.foto(id);if(!t)return'';cons
 function publicar(){if(mode!=='live'||!clave||!porPublicar)return;clearTimeout(relojPub);relojPub=setTimeout(async()=>{porPublicar=false;try{const u=ultimaDe(logs),c={};if(CUS)for(const k of POSES)if(CUS[k])c[k]=aTextoCara(CUS[k]);
  await db.doc('widget/'+clave).set({cfg:{...cfg},caras:c,foto:await miniatura(u?.photo).catch(()=>''),logs:logs.map(({id,t,stat,gain,sc,who,date,ts})=>({id,t,stat,gain,sc,who,date,ts}))})}catch(x){porPublicar=true;console.warn('widget',x)}},300)}
 let tick=0,was='';const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function draw(){const s=scene(),g=fr(s,still?0:tick++%4);paint($('cv'),g);if(!$('big').hidden)paint($('big').querySelector('canvas'),g);if(caras.normal&&!$('i-ver').hidden)paint($('i-pv'),frame('feliz',still?0:tick%4,carasDe(caras)));if(s!==was){was=s;status()}}
+function draw(){const s=scene(),g=fr(s,still?0:tick++%cuadros(s));paint($('cv'),g);if(!$('big').hidden)paint($('big').querySelector('canvas'),g);if(caras.normal&&!$('i-ver').hidden)paint($('i-pv'),frame('feliz',still?0:tick%4,carasDe(caras)));if(s!==was){was=s;status()}}
 setInterval(draw,350);setInterval(()=>{const d=iso(new Date());if(d!==today){today=d;open=null;all()}else status()},6e4);
 const boot=d=>{if(d?.open){open=d.open;note=d.note||''}all();fields();draw()};
 boot({});

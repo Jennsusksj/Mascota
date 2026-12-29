@@ -35,12 +35,12 @@ function pantalla(g) {
 try {
   // Usa las mismas reglas y el mismo dibujo que la página
   const codigo = (await new Request(SITIO + "js/dibujo.js").loadString()) + "\n" + (await new Request(SITIO + "js/logica.js").loadString());
-  const J = new Function(codigo + ";return{frame,carasDe,campos,DEF,nivelesDe,escenaDe,fraseDe,avisoDe,ultimaDe,hace}")();
+  const J = new Function(codigo + ";return{frame,carasDe,campos,DEF,nivelesDe,escenaDe,fraseDe,movimiento,avisoDe,ultimaDe,hace}")();
   const r = await new Request(`https://firestore.googleapis.com/v1/projects/${PROYECTO}/databases/(default)/documents/widget/${CLAVE}?key=${API}`).loadJSON();
   if (!r.fields) throw new Error("Vuelve a copiar el widget desde la página");
   const d = J.campos(r.fields), cfg = { ...J.DEF, ...d.cfg }, logs = d.logs || [];
-  const niveles = J.nivelesDe(cfg, logs), escena = J.escenaDe(cfg, logs, Date.now(), 27e5), ultima = J.ultimaDe(logs);
-  const dibujo = pantalla(J.frame(escena, 0, J.carasDe(d.caras)));
+  const niveles = J.nivelesDe(cfg, logs), caras = J.carasDe(d.caras), base = J.escenaDe(cfg, logs, Date.now(), 27e5), escena = caras ? base : J.movimiento(base), ultima = J.ultimaDe(logs);
+  const dibujo = pantalla(J.frame(escena, escena === "patica" ? 4 : 0, caras));
   const frase = cfg.pet + " " + J.fraseDe(escena, niveles).split(/[.,]/)[0];
   const tam = config.widgetFamily || "large";
 

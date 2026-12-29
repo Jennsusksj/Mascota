@@ -5,7 +5,7 @@ const num=s=>Math.round(Date.UTC(...s.split('-').map((v,i)=>i===1?v-1:+v))/DAY);
 const DEF={pet:'Corazón',names:['Jey','Amigo 2','Amigo 3','Amigo 4'],start:'2026-12-28',spots:['Un mirador','Un café nuevo','El parque del barrio'],own:[],swaps:{},fuera:[]};
 // Cada barra: nombre y en cuántas horas baja de 100 a 0
 const STATS={comida:['Comida',48],paseo:['Paseo',72],animo:['Ánimo',72],parche:['Parche',216]};
-const TALK={feliz:'está feliz. Bien ahí.',comer:'está comiendo.',pasear:'anda de paseo.',cerveza:'está brindando con ustedes.',spot:'está conociendo el spot.',mimos:'se siente consentido.',dormir:'está dormido.',hambre:'tiene hambre.',triste:'está triste, necesita que lo cuiden.'};
+const TALK={feliz:'está feliz. Bien ahí.',comer:'está comiendo.',pasear:'anda de paseo.',cerveza:'está brindando con ustedes.',spot:'está conociendo el spot.',mimos:'se siente consentido.',dormir:'está dormido.',hambre:'tiene hambre.',triste:'está triste, necesita que lo cuiden.',estirar:'se está estirando.',agua:'está tomando agua.',patica:'te da la patica.',ventisca:'está en la ventisca.'};
 const lvlWord={paseo:'quiere salir a pasear.',animo:'está aburrido.',parche:'extraña al grupo.'};
 // Quiénes rotan (posición en cfg.names, sin quienes ya salieron) y a quién le toca ese día
 const activos=cfg=>{const a=cfg.names.map((_,i)=>i).filter(i=>!(cfg.fuera||[]).includes(i));return a.length?a:[0]};
@@ -14,6 +14,8 @@ function nivelesDe(cfg,logs,now=Date.now()){const t0=Math.max(parse(cfg.start).g
  for(const s in STATS){let v=70,t=t0;for(const l of logs.filter(l=>l.stat===s).sort((a,b)=>a.ts-b.ts)){if(l.ts>t){v=Math.max(0,v-(l.ts-t)/36e5*100/STATS[s][1]);t=l.ts}v=Math.min(100,v+l.gain)}o[s]=Math.round(Math.max(0,v-Math.max(0,now-t)/36e5*100/STATS[s][1]))}return o}
 function escenaDe(cfg,logs,now=Date.now(),rato=6e5){const h=new Date(now).getHours(),l=nivelesDe(cfg,logs,now),last=logs.reduce((a,b)=>!a||b.ts>a.ts?b:a,null);
  if(last&&now-last.ts<rato&&SCENES[last.sc])return last.sc;if(h>=22||h<6)return'dormir';if(l.comida<25)return'hambre';if(Math.min(...Object.values(l))<25)return'triste';return'feliz'}
+// Cuando está feliz y tranquilo, cambia de movimiento cada 15 segundos
+const movimiento=(s,now=Date.now())=>s==='feliz'?REPOSO[Math.floor(now/15e3)%REPOSO.length]:s;
 function fraseDe(s,l){return s==='triste'?lvlWord[Object.keys(lvlWord).sort((a,b)=>l[a]-l[b])[0]]:TALK[s]}
 const monday=s=>add(s,-((parse(s).getDay()+6)%7));
 // stat: qué barra sube. ev: foto o nota
