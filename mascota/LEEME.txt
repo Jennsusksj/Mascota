@@ -1,0 +1,1 @@
+Pon aqui tus imagenes: normal.png, cerrados.png, triste.png y boca.png (32x32, fondo transparente).

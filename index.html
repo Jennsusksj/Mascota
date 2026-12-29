@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mascota de 4</title>
+<meta name="author" content="@Jennsusksj">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mascota">
+<link rel="icon" href="icono.png">
+<link rel="apple-touch-icon" href="icono.png">
+<meta name="description" content="Mascota virtual compartida entre cuatro personas, tipo tamagotchi: un chigüiro con ruana en pixel art. Cada día le toca cuidarlo a una persona, con tareas de comida, paseo y misión, y se sube foto como evidencia. También hay misiones de grupo por semana, álbum, turnos.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito+Sans:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ff7ba5,#3d0c20);--ink:light-dark(#2b0614,#ffe6ee);--card:light-dark(#fff3f6,#571a31);--line:light-dark(#2b061433,#ffe6ee33);--btn:light-dark(#2b0614,#ffd23f);--btnink:light-dark(#fff3f6,#2b0614);--ok:light-dark(#0b6b45,#7df0b4);--bad:light-dark(#a80f2e,#ffb0bd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Pixelify Sans",system-ui;line-height:1.05;margin:0;font-weight:700}h2{font-size:26px}h3{font-size:20px}p{margin:0}
+main{max-width:1160px;margin:auto;padding:16px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:8px 16px;font-weight:800;background:var(--btn);color:var(--btnink);cursor:pointer}
+button.q{background:none;color:inherit;border:2px solid var(--line)}button.on{background:var(--btn);color:var(--btnink);border-color:transparent}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid light-dark(#5b2bd6,#ffd23f);outline-offset:2px}
+input[type=text],textarea{width:100%;min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sm{font-size:14px}
+[hidden]{display:none!important}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:36px;padding:28px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main>
+<div class="col">
+<style>
+.col{display:grid;gap:28px}.top{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:12px}h1{font-size:clamp(32px,9vw,46px)}
+.led{background:#0a0709;border-radius:18px;padding:12px;display:block;width:100%}.led canvas{width:100%;display:block;aspect-ratio:2}
+#say{font-weight:800;margin:12px 0}
+.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}.bar i{display:block;height:12px;border-radius:3px;background:var(--line);overflow:hidden}.bar b{display:block;height:100%;background:var(--ink)}.bar.low b{background:var(--bad)}.bar span{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.scroll{overflow-x:auto;display:flex;gap:8px;padding-block:4px}.scroll button{flex:none}
+</style>
+<section>
+<div class="top"><h1 id="pet">Chigüi</h1><p id="streak" class="sm"></p></div>
+<div class="led"><canvas id="cv" width="896" height="448" role="img" aria-label="Chigüiro en pixel art con ruana"></canvas></div>
+<p id="say"></p>
+<div class="bars" id="bars"></div>
+<p id="net" class="sm" role="status" style="margin-top:10px">Conectando con el grupo…</p>
+</section>
+<section>
+<h2>Animaciones</h2>
+<div class="scroll" id="scenes"></div>
+<div class="row" style="margin-top:10px"><button id="full" class="q">Pantalla completa</button></div>
+</section>
+</div>
+<div class="col">
+<style>
+.task{background:var(--card);border-radius:14px;padding:14px;margin-top:10px;display:grid;gap:8px}.task .h{display:flex;gap:12px;align-items:center;justify-content:space-between}.task .h>div{flex:1}.task .h button{flex:none}.done{color:var(--ok);font-weight:800;flex:none}
+.form{display:grid;gap:10px;border-top:2px solid var(--line);padding-top:12px}.pick{display:grid;place-items:center;min-height:52px;border:2px dashed var(--ink);border-radius:10px;font-weight:800;cursor:pointer;position:relative;text-align:center;padding:8px}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}.pick:focus-within{outline:3px solid #5b2bd6}.err{color:var(--bad);font-weight:700}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}.days button{padding:6px 2px;font-size:13px;line-height:1.3;background:var(--card);color:var(--ink);border-radius:8px;overflow:hidden}.days button:first-child{background:var(--btn);color:var(--btnink)}.days span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}.album figure{margin:0;background:var(--card);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}.album img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.album figcaption{padding:10px;font-size:14px;overflow-wrap:anywhere}.album button{font-size:14px;padding:4px 10px;margin:auto 10px 10px}
+details summary{font:700 26px/1.2 "Pixelify Sans",system-ui;cursor:pointer;min-height:44px}.set{display:grid;gap:12px;margin-top:8px}.set label{font-weight:700}
+#big{position:fixed;inset:0;background:#000;z-index:9;display:grid;place-items:center}#big canvas{width:min(100vw,200vh);aspect-ratio:2}#big button{position:absolute;right:16px;top:16px;background:#333;color:#fff}
+</style>
+<section id="g-in" class="task" style="margin:0" hidden><h2>Entrar al grupo</h2><p>Si te invitaron, pega el enlace. Si eres quien arma el grupo, créalo y luego invita a los demás.</p><input type="text" id="g-link" aria-label="Enlace de invitación" placeholder="Enlace de invitación"><div class="row"><button id="g-go">Entrar</button><button class="q" id="g-new">Crear grupo nuevo</button></div><p class="err" id="g-err" role="alert"></p></section>
+<section><p class="sm" style="font-weight:700;margin-bottom:6px">¿Quién eres?</p><div class="row" id="who"></div></section>
+<section><h2 id="turn"></h2><div id="daily"></div></section>
+<section><h2>Misiones del grupo</h2><p class="sm">Una vez por semana, entre los cuatro.</p><div id="weekly"></div></section>
+<section><h2>Turnos</h2><p class="sm">Toca un día para pasárselo a otra persona.</p><div class="days" id="days"></div></section>
+<section><h2>Álbum de evidencias</h2><div class="album" id="album"></div></section>
+<section id="g-inv" hidden><h2>Invitar</h2><p class="sm" style="margin:6px 0">Quien tenga este enlace puede ver las fotos y cambiar todo. Mándalo solo a los cuatro.</p><div class="row"><button id="g-copy">Copiar enlace del grupo</button><button class="q" id="g-code">Copiar código para el widget</button></div><p id="g-msg" class="sm" role="status" style="overflow-wrap:anywhere"></p></section>
+<section><details id="cfg"><summary>Ajustes</summary><form class="set" id="set">
+<label>Nombre de la mascota<input type="text" id="f-pet" maxlength="14"></label>
+<label>Las cuatro personas<input type="text" id="f-n0" maxlength="14"><input type="text" id="f-n1" maxlength="14" aria-label="Persona 2" style="margin-top:6px"><input type="text" id="f-n2" maxlength="14" aria-label="Persona 3" style="margin-top:6px"><input type="text" id="f-n3" maxlength="14" aria-label="Persona 4" style="margin-top:6px"></label>
+<label>Spots, uno por línea (rotan cada semana)<textarea id="f-spots" rows="4"></textarea></label>
+<label>Misiones propias, una por línea<textarea id="f-own" rows="3" placeholder="Ej.: foto con un profe"></textarea></label>
+<button>Guardar</button><p id="setmsg" class="sm" role="status"></p></form></details></section>
+</div>
+</main>
+<div id="big" hidden><canvas width="1280" height="640"></canvas><button>Salir</button></div>
+<script src="https://www.gstatic.com/firebasejs/12.0.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore-compat.js"></script>
+<script src="js/config.js"></script>
+<script src="js/dibujo.js"></script>
+<script src="js/logica.js"></script>
+<script src="js/nube.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const monday=s=>add(s,-((parse(s).getDay()+6)%7));
+// stat: qué barra sube. ev: foto o nota
+const FOOD={id:'comida',t:'Darle de comer',d:'Come algo rico y tómale foto: eso come él.',stat:'comida',gain:55,ev:'foto',sc:'comer'};
+const WALK={id:'paseo',t:'Sacarlo a pasear',d:'Camina 1 km. Sube foto o captura del recorrido.',stat:'paseo',gain:60,ev:'foto',sc:'pasear'};
+const POOL=[['atardecer','Muéstrale el cielo','Foto del atardecer, o de las nubes si no hubo.','foto'],['chiste','Cuéntale un chiste','Escríbelo. Entre más malo, mejor.','nota'],['bano','Es día de baño','Ordena tu cuarto o lava la loza. Foto del resultado.','foto'],['cancion','Ponle una canción','Escribe cuál y por qué.','nota'],['amigo','Consíguele un amigo','Foto de un perro, gato o pájaro que te encuentres.','foto'],['dibujo','Hazle un retrato','Dibújalo en un minuto y sube la foto.','foto'],['leer','Léele un rato','15 minutos leyendo sin celular. Escribe una frase con lo que aprendiste.','nota'],['sabor','Prueba algo nuevo','Una comida o bebida que nunca hayas pedido. Foto.','foto'],['llamada','Llama a alguien del grupo','Nada de chat. Escribe de qué hablaron.','nota'],['color','Caza de colores','Foto de cinco cosas del mismo color.','foto']];
+const GROUP=[['juegos','Noche de juegos','Cartas, mesa o consola. Foto del que ganó.'],['cocinar','Cocinen juntos','Foto del plato, quede como quede.'],['cuatro','Foto de los cuatro','Tienen que salir todos en la misma foto.'],['peli','Noche de película','Foto del plan.'],['deporte','Muevan el cuerpo','Fútbol, bici, baile o lo que salga. Foto.']];
+let cfg=DEF,cfgOk=false,logs=[],logsOk=false,db=null,assets=null,mode='wait',open=null,file=null,note='',busy=false,err='',force=null,forceTil=0,undo=null,today=iso(new Date());
+let me=null;try{const v=localStorage.getItem('chigui-yo');if(v!==null)me=+v}catch{}
+const nm=i=>cfg.names[i]||'Persona '+(i+1);
+const turn=d=>turnoDe(cfg,d);
+const mission=d=>{const own=(cfg.own||[]).map((t,i)=>['own'+i,t,'Misión inventada por ustedes. Sube la foto.','foto']);const p=[...POOL,...own],m=p[(((num(d)-num(cfg.start))%p.length)+p.length)%p.length];return{id:'mision',t:m[1],d:m[2],ev:m[3],stat:'animo',gain:60,sc:'mimos'}};
+const dayTasks=d=>[FOOD,WALK,mission(d)];
+const weekTasks=d=>{const w=Math.floor((num(monday(d))-num(monday(cfg.start)))/7),k=n=>((w%n)+n)%n,s=cfg.spots.length?cfg.spots:DEF.spots,g=GROUP[k(GROUP.length)];return[
+ {id:'cerveza',t:'Tomarse una cerveza',d:'Vale sin alcohol, jugo o tinto. Foto del brindis.',stat:'parche',gain:40,ev:'foto',sc:'cerveza'},
+ {id:'spot',t:'Salir a un spot',d:'Esta semana: '+s[k(s.length)]+'. Foto en el lugar.',stat:'parche',gain:50,ev:'foto',sc:'spot'},
+ {id:g[0],t:g[1],d:g[2],stat:'parche',gain:40,ev:'foto',sc:'mimos'}].map(t=>({...t,week:true}))};
+const key=(t,d)=>t.week?monday(d)+'_w_'+t.id:d+'_'+t.id;
+const find=k=>logs.find(l=>l.id===k);
+const levels=()=>nivelesDe(cfg,logs);
+const scene=()=>force&&Date.now()<forceTil?force:escenaDe(cfg,logs);
+function status(){const s=scene(),l=levels();const w=force&&Date.now()<forceTil?TALK[s]:fraseDe(s,l);
+ $('pet').textContent=cfg.pet;$('say').textContent=cfg.pet+' '+w;
+ $('bars').innerHTML=Object.keys(STATS).map(k=>`<div class="bar${l[k]<25?' low':''}"><span><span>${STATS[k][0]}</span><span>${l[k]}%</span></span><i><b style="width:${l[k]}%"></b></i></div>`).join('');
+ const full=d=>dayTasks(d).every(t=>find(key(t,d)));let n=0,d=full(today)?today:add(today,-1);while(n<21&&full(d)){n++;d=add(d,-1)}
+ $('streak').textContent=n?`Racha: ${n} ${n===1?'día':'días'}`:'';
+ $('scenes').innerHTML=Object.keys(SCENES).map(k=>`<button class="q${k===s?' on':''}" data-s="${k}">${SCENES[k]}</button>`).join('')}
+function card(t){const k=key(t,today),l=find(k),o=open===k;return`<div class="task"><div class="h"><div><h3>${esc(t.t)}</h3><p class="sm">${esc(t.d)}</p></div>${l?`<span class="done">Hecho por ${esc(nm(l.who))}</span>`:o?'':`<button data-open="${k}" aria-label="Cumplir: ${esc(t.t)}">Cumplir</button>`}</div>${o&&!l?form(t):''}</div>`}
+function form(t){const f=t.ev==='foto',noUp=f&&mode==='live'&&!assets;return`<div class="form">${f?`<label class="pick"><span>${file?'Foto lista: toca para cambiarla':'Subir evidencia'}</span><input type="file" id="ph" accept="image/*"></label>`:''}<textarea id="note" rows="2" maxlength="280" aria-label="Nota" placeholder="${f?'Comentario, si quieres':'Escríbelo aquí'}">${esc(note)}</textarea>${me===null?'<p class="err">Primero elige arriba quién eres.</p>':''}${noUp?'<p class="err">Todavía no hay conexión para subir fotos.</p>':''}${err?`<p class="err" role="alert">${esc(err)}</p>`:''}<div class="row"><button id="send" ${busy||noUp||me===null||mode==='wait'?'disabled':''}>${busy?'Guardando…':'Entregar'}</button><button class="q" id="cancel">Cancelar</button></div></div>`}
+function tasks(){const n=nm(turn(today));$('turn').textContent=turn(today)===me?'Hoy te toca a ti':'Hoy lo cuida '+n;$('daily').innerHTML=dayTasks(today).map(card).join('');$('weekly').innerHTML=weekTasks(today).map(card).join('')}
+function rest(){
+ $('who').innerHTML=[0,1,2,3].map(i=>`<button class="q${i===me?' on':''}" aria-pressed="${i===me}" data-me="${i}">${esc(nm(i))}</button>`).join('');
+ $('days').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=add(today,i),w=i?parse(d).toLocaleDateString('es',{weekday:'short'}).replace('.',''):'Hoy';return`<button data-day="${d}" aria-label="${w}, ${esc(nm(turn(d)))}. Cambiar"><span>${w}</span><span><b>${esc(nm(turn(d)))}</b></span></button>`}).join('');
+ $('album').innerHTML=logs.length?[...logs].sort((a,b)=>b.ts-a.ts).slice(0,40).map(l=>`<figure>${l.photo||l.url?`<img loading="lazy" alt="Evidencia: ${esc(l.t)}" ${l.url?`src="${esc(l.url)}"`:`data-foto="${esc(l.photo)}"`}>`:''}<figcaption><b>${esc(l.t)}</b><br>${esc(nm(l.who))}, ${new Date(l.ts).toLocaleDateString('es',{day:'numeric',month:'short'})}${l.note?'<br>'+esc(l.note):''}</figcaption>${l.who===me?`<button class="q" data-del="${esc(l.id)}">${undo===l.id?'¿Seguro? Borrar':'Borrar'}</button>`:''}</figure>`).join(''):'<p style="grid-column:1/-1">Aquí van a quedar las fotos de los últimos 21 días. La primera la pone quien tenga el turno hoy.</p>';
+ for(const i of $('album').querySelectorAll('[data-foto]'))Nube.foto(i.dataset.foto).then(t=>{if(t)i.src=t;else i.alt='No se pudo cargar la foto'})}
+function fields(){if($('cfg').contains(document.activeElement)&&document.activeElement.matches('input,textarea'))return;$('f-pet').value=cfg.pet;for(let i=0;i<4;i++)$('f-n'+i).value=nm(i);$('f-spots').value=cfg.spots.join('\n');$('f-own').value=(cfg.own||[]).join('\n')}
+function net(){$('net').textContent=mode==='live'?'Sincronizado: los cuatro ven lo mismo.':mode==='wait'?'Conectando con el grupo…':!Nube.listo?'Falta configurar Firebase (js/config.js). Puedes probar, pero nada se guarda.':!Nube.codigo?'Entra a un grupo para guardar.':'Sin conexión con el grupo: puedes probar, pero nada se guarda.'}
+function all(){status();tasks();rest();net()}
+async function saveCfg(n){if(mode==='wait'||(mode==='live'&&!cfgOk))throw Error('Todavía está cargando, intenta en un momento.');if(mode==='live')await db.doc('config/main').set(n);cfg=n;all()}
+async function shrink(f){const b=await createImageBitmap(f),s=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise((r,j)=>c.toBlob(x=>x?r(x):j(Error('No pude leer esa foto.')),'image/jpeg',.82))}
+async function send(){const t=[...dayTasks(today),...weekTasks(today)].find(t=>key(t,today)===open);if(!t||busy)return;err='';
+ if(t.ev==='foto'&&!file){err='Falta la foto. Sin evidencia no cuenta.';return tasks()}if(t.ev==='nota'&&note.trim().length<3){err='Falta escribirlo.';return tasks()}
+ busy=true;tasks();const id=open;
+ try{const l={t:t.t,stat:t.stat,gain:t.gain,sc:t.sc,who:me,note:note.trim(),date:today,ts:Date.now()};
+  if(file){let b;try{b=await shrink(file)}catch{throw Error('No pude abrir esa foto. Prueba con una JPG o una captura.')}if(mode==='live')l.photo=(await assets.upload(b)).id;else l.url=URL.createObjectURL(b)}
+  if(mode==='live')await db.doc('done/'+id).set(l);
+  logs=[...logs.filter(x=>x.id!==id),{...l,id}];open=null;file=null;note='';force=t.sc;forceTil=Date.now()+12e3;$('cv').scrollIntoView({block:'center',behavior:'smooth'})
+ }catch(e){err=e?.message||'No se pudo guardar. Intenta otra vez.'}busy=false;all()}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.s){force=D.s;forceTil=Date.now()+15e3;const x=$('scenes').scrollLeft;status();$('scenes').scrollLeft=x}
+ else if(D.me){me=+D.me;try{localStorage.setItem('chigui-yo',me)}catch{}tasks();rest()}
+ else if(D.open){open=D.open;file=null;note='';err='';tasks()}
+ else if(b.id==='cancel'){open=null;tasks()}
+ else if(b.id==='send')send();
+ else if(D.day){const sw={...cfg.swaps};for(const k in sw)if(k<add(today,-30))delete sw[k];sw[D.day]=(turn(D.day)+1)%4;b.disabled=true;try{await saveCfg({...cfg,swaps:sw})}catch(x){$('net').textContent=x.message;b.disabled=false}}
+ else if(D.del){if(undo!==D.del){undo=D.del;return rest()}undo=null;const l=find(D.del);try{if(mode==='live'){await db.doc('done/'+l.id).delete();if(l.photo)assets?.delete(l.photo).catch(()=>{})}logs=logs.filter(x=>x!==l&&x.id!==l.id);force=null}catch(x){$('net').textContent='No se pudo borrar.'}all()}
+ else if(b.id==='full'){$('big').hidden=false;$('big').requestFullscreen?.().catch(()=>{});$('big').querySelector('button').focus()}
+ else if(b.parentNode?.id==='big'){$('big').hidden=true;if(document.fullscreenElement)document.exitFullscreen()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('big').hidden=true});
+document.addEventListener('change',e=>{if(e.target.id==='ph'){file=e.target.files[0]||null;err='';tasks()}});
+document.addEventListener('input',e=>{if(e.target.id==='note')note=e.target.value});
+$('set').addEventListener('submit',async e=>{e.preventDefault();const L=i=>$(i).value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,30);
+ try{await saveCfg({...cfg,pet:$('f-pet').value.trim()||DEF.pet,names:[0,1,2,3].map(i=>$('f-n'+i).value.trim()||DEF.names[i]),spots:L('f-spots'),own:L('f-own')});$('setmsg').textContent=mode==='live'?'Guardado para los cuatro.':'Cambiado solo en esta vista.'}catch(x){$('setmsg').textContent=x.message||'No se pudo guardar.'}});
+// ---- Grupo ----
+$('g-in').hidden=!Nube.listo||!!Nube.codigo;$('g-inv').hidden=!Nube.listo||!Nube.codigo;
+$('g-go').onclick=()=>{const c=Nube.leer($('g-link').value);if(c)Nube.entrar(c);else $('g-err').textContent='Ese enlace no trae el código del grupo. Pide que te lo manden completo.'};
+$('g-new').onclick=()=>Nube.entrar(Nube.nuevo());
+const copiar=async(t,ok)=>{try{await navigator.clipboard.writeText(t);$('g-msg').textContent=ok}catch{$('g-msg').textContent=t}};
+$('g-copy').onclick=()=>copiar(Nube.enlace(),'Enlace copiado.');
+$('g-code').onclick=()=>copiar(Nube.codigo,'Código copiado. Va en el secreto GRUPO de GitHub.');
+// ---- Imagen de la mascota (carpeta mascota/) ----
+const cargar=k=>new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(i,0,0,32,32);r(aPose(x.getImageData(0,0,32,32).data))};i.onerror=()=>r(null);i.src='mascota/'+k+'.png'});
+cargar('normal').then(async n=>{if(!n)return;const p={normal:n};for(const k of POSES.slice(1))p[k]=await cargar(k);CUS=p;for(const k in cache)delete cache[k];$('cv').setAttribute('aria-label','La mascota del grupo en pixel art');draw()});
+let tick=0,was='';const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function draw(){const s=scene(),g=fr(s,still?0:tick++%4);paint($('cv'),g);if(!$('big').hidden)paint($('big').querySelector('canvas'),g);if(s!==was){was=s;status()}}
+setInterval(draw,350);setInterval(()=>{const d=iso(new Date());if(d!==today){today=d;open=null;all()}else status()},6e4);
+const boot=d=>{if(d?.open){open=d.open;note=d.note||''}all();fields();draw()};
+boot({});
+(async()=>{const use=Nube.use;
+ use('assets').then(x=>{assets=x;tasks()});
+ db=await use('db');if(!db){mode='local';return all()}
+ const slow=setTimeout(()=>{$('net').textContent='Está tardando en conectar. Revisa tu internet.'},1e4);
+ const ready=()=>{if(cfgOk&&logsOk){clearTimeout(slow);mode='live'}all()},bad=()=>{clearTimeout(slow);$('net').textContent='No se pudo leer el grupo. Vuelve a abrir la página.'};
+ db.doc('config/main').onSnapshot(s=>{if(s.exists)cfg={...DEF,...s.data()};if(!s.metadata?.fromCache)cfgOk=true;fields();ready()},bad);
+ db.collection('done').where('date','>=',add(today,-21)).onSnapshot(s=>{logs=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata?.fromCache)logsOk=true;ready()},bad)})();
+}
+</script>
+</body></html>

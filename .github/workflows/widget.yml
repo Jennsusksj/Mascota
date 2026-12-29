@@ -1,0 +1,37 @@
+name: Widget
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["mascota/**", "js/**", "widget/**"]
+permissions:
+  contents: write
+concurrency:
+  group: widget
+  cancel-in-progress: true
+jobs:
+  imagen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run widget
+        env:
+          GRUPO: ${{ secrets.GRUPO }}
+          TZ: America/Bogota
+      # Deja la imagen en la rama "widget", siempre con un solo commit
+      - if: hashFiles('salida/widget.png') != ''
+        run: |
+          cd salida
+          git init -q -b widget
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add widget.png
+          git commit -qm "Actualizar widget"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" widget

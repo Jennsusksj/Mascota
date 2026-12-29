@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Solo entra quien tenga el código del grupo. No hay forma de listar los grupos.
+    match /grupos/{codigo}/{coleccion}/{doc} {
+      allow read, write: if codigo.size() >= 24
+        && coleccion in ['config', 'done', 'fotos'];
+    }
+  }
+}
