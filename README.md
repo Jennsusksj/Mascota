@@ -42,6 +42,8 @@ Entra **tú primero**: la primera persona que crea la mascota queda como adminis
 
 ## Widget
 
+![Vista del widget en iPhone y Android, con datos de ejemplo](img/vista-widget.png)
+
 En la página, sección **Widget**:
 
 - **iPhone:** instala **Scriptable**, toca **Copiar para iPhone** y pégalo en un script nuevo llamado `Mascota`. Luego agrega un widget grande de Scriptable a la pantalla de inicio, tócalo y elige `Mascota`.
