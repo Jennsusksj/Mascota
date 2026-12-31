@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Mascota">
 <link rel="icon" href="icono.png">
 <link rel="apple-touch-icon" href="icono.png">
-<meta name="description" content="Mascota virtual compartida entre varias personas, tipo tamagotchi: un leopardo rosado con manchas de corazón en pixel art. Cada día le toca cuidarlo a una persona, con tareas de comida, paseo y misión, y se sube foto como evidencia. También hay misiones de grupo por semana, álbum, turnos.">
+<meta name="description" content="Mascota virtual compartida entre varias personas, tipo tamagotchi: un leopardo rosado con manchas de corazón, ilustrado y animado. Cada día le toca cuidarlo a una persona, con tareas de comida, paseo y misión, y se sube foto como evidencia. También hay misiones de grupo por semana, álbum, turnos.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito+Sans:wght@400;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ff7ba5,#3d0c20);--ink:light-dark(#2b0614,#ffe6ee);--card:light-dark(#fff3f6,#571a31);--line:light-dark(#2b061433,#ffe6ee33);--btn:light-dark(#2b0614,#ffd23f);--btnink:light-dark(#fff3f6,#2b0614);--ok:light-dark(#0b6b45,#7df0b4);--bad:light-dark(#a80f2e,#ffb0bd)}
@@ -50,7 +50,7 @@ input[type=email],input[type=password]{width:100%;min-height:44px;padding:8px 12
 </style>
 <section>
 <div class="top"><h1 id="pet">Mascota</h1><p id="streak" class="sm"></p></div>
-<div class="led"><canvas id="cv" width="896" height="448" role="img" aria-label="Leopardo rosado con manchas de corazón"></canvas></div>
+<div class="led"><canvas id="cv" width="1120" height="560" role="img" aria-label="Leopardo rosado con manchas de corazón"></canvas></div>
 <p id="say"></p>
 <p id="aviso" style="margin-bottom:12px"></p>
 <div class="bars" id="bars"></div>
@@ -98,6 +98,7 @@ details summary{font:700 26px/1.2 "Pixelify Sans",system-ui;cursor:pointer;min-h
 <script src="https://www.gstatic.com/firebasejs/12.0.0/firebase-auth-compat.js"></script>
 <script src="js/config.js"></script>
 <script src="js/dibujo.js"></script>
+<script src="js/leopardo.js"></script>
 <script src="js/logica.js"></script>
 <script src="js/nube.js"></script>
 <script>
@@ -156,7 +157,7 @@ $('set').addEventListener('submit',async e=>{e.preventDefault();const L=i=>$(i).
 // ---- Entrada ----
 const P={salir:['Nuestra mascota','Entra con tu correo y tu clave. Si es tu primera vez, escríbelos y toca Crear cuenta.'],nombre:['Pide entrar','Quien administra el grupo tiene que aceptarte.'],crear:['Crea la mascota','Todavía nadie la ha creado. Vas a quedar como administradora: tú decides quién entra.'],espera:['Falta que te acepten','Ya le llegó tu solicitud a quien administra el grupo. Esta página se abre sola cuando te acepte.'],no:['No tienes acceso','Quien administra el grupo no ha autorizado esta cuenta.'],error:['No pude entrar','Recarga la página para intentar otra vez.']};
 let puerta='';
-if(!Nube.listo){$('todo').hidden=false;me=0}else $('puerta').hidden=false;
+if(!Nube.listo){$('todo').hidden=false;me=0;cfg={...DEF,start:today}}else $('puerta').hidden=false;
 Nube.vigilar((e,m)=>{puerta=e;$('puerta').hidden=e==='si';$('todo').hidden=e!=='si';if(e==='si'){me=Nube.yo.puesto;return}
  $('p-t').textContent=P[e][0];$('p-d').textContent=P[e][1];$('p-err').textContent=m||'';$('p-cuenta').hidden=e!=='salir';$('p-nombre').hidden=e!=='nombre'&&e!=='crear';$('p-ok').textContent=e==='crear'?'Crear la mascota':'Pedir entrar';$('p-salir').hidden=e==='salir'});
 const intenta=async(b,f)=>{b.disabled=true;$('p-err').textContent='';try{await f()}catch(x){$('p-err').textContent=Nube.error(x)}b.disabled=false};
@@ -195,8 +196,12 @@ async function miniatura(id){const t=id&&await Nube.foto(id);if(!t)return'';cons
 function publicar(){if(mode!=='live'||!clave||!porPublicar)return;clearTimeout(relojPub);relojPub=setTimeout(async()=>{porPublicar=false;try{const u=ultimaDe(logs),c={};if(CUS)for(const k of POSES)if(CUS[k])c[k]=aTextoCara(CUS[k]);
  await db.doc('widget/'+clave).set({cfg:{...cfg},caras:c,foto:await miniatura(u?.photo).catch(()=>''),logs:logs.map(({id,t,stat,gain,sc,who,date,ts})=>({id,t,stat,gain,sc,who,date,ts}))})}catch(x){porPublicar=true;console.warn('widget',x)}},300)}
 let tick=0,was='';const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function draw(){const s=scene(),g=fr(s,still?0:tick++%cuadros(s));paint($('cv'),g);if(!$('big').hidden)paint($('big').querySelector('canvas'),g);if(caras.normal&&!$('i-ver').hidden)paint($('i-pv'),frame('feliz',still?0:tick%4,carasDe(caras)));if(s!==was){was=s;status()}}
-setInterval(draw,350);setInterval(()=>{const d=iso(new Date());if(d!==today){today=d;open=null;all()}else status()},6e4);
+let ahora='feliz',ult=0;
+const telas=()=>$('big').hidden?[$('cv')]:[$('cv'),$('big').querySelector('canvas')];
+// El leopardo es una ilustración que se mueve; las imágenes propias se siguen viendo por puntos
+function anima(ms){if(!CUS&&ms-ult>40){ult=ms;for(const c of telas())Leopardo.pintar(c,ahora,still?1:ms/1000)}if(!still)requestAnimationFrame(anima)}
+function draw(){const s=scene();ahora=s;tick++;if(CUS){const g=fr(s,still?0:tick%cuadros(s));for(const c of telas())paint(c,g)}else if(still)for(const c of telas())Leopardo.pintar(c,s,1);if(caras.normal&&!$('i-ver').hidden)paint($('i-pv'),frame('feliz',still?0:tick%4,carasDe(caras)));if(s!==was){was=s;status()}}
+setInterval(draw,350);requestAnimationFrame(anima);setInterval(()=>{const d=iso(new Date());if(d!==today){today=d;open=null;all()}else status()},6e4);
 const boot=d=>{if(d?.open){open=d.open;note=d.note||''}all();fields();draw()};
 boot({});
 (async()=>{const use=Nube.use;

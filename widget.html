@@ -8,18 +8,18 @@
 canvas{width:100%;aspect-ratio:2;display:block;background:#0a0709;border-radius:3vw}h1{font-size:1.35em;line-height:1.15;margin:.5em 0 .15em}p{margin:0}
 #u{display:flex;gap:.8em;align-items:center;margin-top:.7em}#u img{width:5em;height:5em;object-fit:cover;border-radius:.7em;flex:none}[hidden]{display:none!important}
 </style></head><body>
-<canvas id="cv" width="640" height="320" role="img" aria-label="La mascota"></canvas>
+<canvas id="cv" width="1000" height="500" role="img" aria-label="La mascota"></canvas>
 <h1 id="f">Cargando…</h1><p id="a"></p>
 <div id="u" hidden><img id="i" alt="Foto de la última tarea" hidden><div><b id="t"></b><p id="q"></p></div></div>
-<script src="js/config.js"></script><script src="js/dibujo.js"></script><script src="js/logica.js"></script>
+<script src="js/config.js"></script><script src="js/dibujo.js"></script><script src="js/leopardo.js"></script><script src="js/logica.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),clave=(location.hash.match(/k=([\w-]{24,64})/)||[])[1];let d=null,n=0;
+const $=i=>document.getElementById(i),clave=(location.hash.match(/k=([\w-]{24,64})/)||[])[1];let d=null,n=0,esc='feliz',propia=null;
 function ver(){if(!d)return;const cfg={...DEF,...d.cfg},logs=d.logs||[],p=carasDe(d.caras),e=escenaDe(cfg,logs,Date.now(),27e5),s=p?e:movimiento(e),u=ultimaDe(logs);
- paint($('cv'),frame(s,n++%cuadros(s),p));$('f').textContent=cfg.pet+' '+fraseDe(s,nivelesDe(cfg,logs)).split(/[.,]/)[0];$('a').textContent=avisoDe(cfg,logs);
+ esc=s;propia=p;if(p)paint($('cv'),frame(s,n++%cuadros(s),p));$('f').textContent=cfg.pet+' '+fraseDe(s,nivelesDe(cfg,logs)).split(/[.,]/)[0];$('a').textContent=avisoDe(cfg,logs);
  $('u').hidden=!u;if(u){$('t').textContent='Última: '+u.t;$('q').textContent=(cfg.names[u.who]||'')+', '+hace(u.ts);const ok=/^data:image\/jpeg;base64,/.test(d.foto||'');$('i').hidden=!ok;if(ok&&$('i').src!==d.foto)$('i').src=d.foto}}
 async function leer(){try{const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/widget/${clave}?key=${FIREBASE.apiKey}`);if(!r.ok)throw 0;d=campos((await r.json()).fields);ver()}catch{if(!d)$('f').textContent='No pude ver la mascota. Vuelve a copiar el widget desde la página.'}}
 if(clave)leer();else $('f').textContent='Copia el enlace del widget desde la página.';
-setInterval(ver,400);setInterval(leer,3e5);
+setInterval(ver,400);setInterval(()=>{if(d&&!propia)Leopardo.pintar($('cv'),esc,performance.now()/1000)},60);setInterval(leer,3e5);
 }
 </script></body></html>

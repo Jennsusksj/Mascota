@@ -16,7 +16,7 @@ function texto(donde, t, tam, negrita, lineas) {
   x.minimumScaleFactor = 0.8;
   return x;
 }
-// Dibuja la mascota punto por punto
+// Dibuja punto por punto una imagen propia del grupo
 function pantalla(g) {
   const u = 8, c = new DrawContext();
   c.size = new Size(64 * u, 32 * u);
@@ -40,7 +40,7 @@ try {
   if (!r.fields) throw new Error("Vuelve a copiar el widget desde la página");
   const d = J.campos(r.fields), cfg = { ...J.DEF, ...d.cfg }, logs = d.logs || [];
   const niveles = J.nivelesDe(cfg, logs), caras = J.carasDe(d.caras), base = J.escenaDe(cfg, logs, Date.now(), 27e5), escena = caras ? base : J.movimiento(base), ultima = J.ultimaDe(logs);
-  const dibujo = pantalla(J.frame(escena, escena === "patica" ? 4 : 0, caras));
+  const dibujo = caras ? pantalla(J.frame(escena, 0, caras)) : await new Request(`${SITIO}img/${escena}.png`).loadImage();
   const frase = cfg.pet + " " + J.fraseDe(escena, niveles).split(/[.,]/)[0];
   const tam = config.widgetFamily || "large";
 

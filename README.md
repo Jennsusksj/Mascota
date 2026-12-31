@@ -1,6 +1,6 @@
 # Mascota
 
-Una mascota en pixel art que un grupo cuida por turnos: tareas diarias, misiones de grupo, fotos de evidencia y widget para el celular. Solo entra quien autorice la administradora.
+Una mascota que un grupo cuida por turnos: tareas diarias, misiones de grupo, fotos de evidencia y widget para el celular. Solo entra quien autorice la administradora.
 
 Autora: [@Jennsusksj](https://github.com/Jennsusksj)
 
@@ -48,6 +48,10 @@ En la página, sección **Widget**:
 - **Android:** instala **AnyWidget** (u otra app que muestre una página web como widget), toca **Copiar para Android** y pégalo como dirección.
 
 Muestra la mascota, a quién le toca, qué falta, cuántas horas quedan y la última tarea con su foto. Al tocarlo en iPhone se abre la página. Para entregar una tarea hay que entrar a la página.
+
+## La mascota
+
+El leopardo está dibujado en `js/leopardo.js`. La carpeta `img` tiene una imagen fija de cada escena, que usa el widget de iPhone. Las imágenes que se suben con **Cambiar la mascota** se ven en 32x32 puntos.
 
 ## Privacidad
 
